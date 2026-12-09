@@ -1,13 +1,16 @@
+using _890.Data;
 using System.Text.Encodings.Web;
 using _890.Services;
 using _890.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace _890.Controllers;
 
 public class AccountController(
+    ApplicationDbContext dbContext,
     UserManager<IdentityUser> userManager,
     SignInManager<IdentityUser> signInManager,
     IAuthEmailSender emailSender,
@@ -41,13 +44,24 @@ public class AccountController(
             Email = model.Email
         };
 
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         var result = await userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
+            await transaction.RollbackAsync();
             AddIdentityErrors(result);
             return View(model);
         }
 
+        var roleResult = await userManager.AddToRoleAsync(user, "User");
+        if (!roleResult.Succeeded)
+        {
+            await transaction.RollbackAsync();
+            AddIdentityErrors(roleResult);
+            return View(model);
+        }
+
+        await transaction.CommitAsync();
         var sent = await SendConfirmationEmailAsync(user);
         return View("EmailResult", new EmailResultViewModel
         {

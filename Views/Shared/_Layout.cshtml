@@ -26,6 +26,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Quyền riêng tư</a>
                         </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Permission" asp-action="Index">Phân quyền</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-sm-center gap-sm-2">
                         @if (User.Identity?.IsAuthenticated == true)

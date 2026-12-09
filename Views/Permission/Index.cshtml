@@ -1,0 +1,90 @@
+@model _890.ViewModels.PermissionManagementViewModel
+
+@{
+    ViewData["Title"] = "Phân quyền chức năng";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Phân quyền chức năng</h1>
+        <p class="text-muted mb-0">Thiết lập quyền truy cập theo vai trò và từng chức năng.</p>
+    </div>
+</div>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            <div class="col-sm-8 col-md-5">
+                <label for="roleId" class="form-label">Vai trò</label>
+                <select id="roleId" name="roleId" class="form-select">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <option value="@role.Id"
+                                selected="@(role.Id == Model.SelectedRoleId ? "selected" : null)">
+                            @role.Name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Xem quyền</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SelectedRoleId))
+{
+    @if (Model.IsAdminRole)
+    {
+        <div class="alert alert-info" role="status">
+            Vai trò <strong>Admin</strong> luôn có toàn quyền trên mọi Controller và Action.
+        </div>
+    }
+    else
+    {
+        <form asp-action="Update" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="RoleId" value="@Model.SelectedRoleId" />
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Quyền của vai trò @Model.SelectedRoleName</h2>
+                <button type="submit" class="btn btn-primary">Lưu quyền</button>
+            </div>
+            <p class="text-muted">Thay đổi có hiệu lực ngay trong request tiếp theo.</p>
+            @foreach (var group in Model.Groups)
+            {
+                <fieldset class="card shadow-sm mb-3">
+                    <div class="card-header fw-semibold">@group.ControllerName</div>
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2">
+                            @foreach (var action in group.Actions)
+                            {
+                                var checkboxId = $"permission-{group.ControllerName}-{action.ActionName}";
+                                <div class="col">
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="SelectedActions"
+                                               id="@checkboxId"
+                                               value="@action.Key"
+                                               checked="@(action.IsAllowed ? "checked" : null)" />
+                                        <label class="form-check-label" for="@checkboxId">@action.ActionName</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </fieldset>
+            }
+        </form>
+    }
+}

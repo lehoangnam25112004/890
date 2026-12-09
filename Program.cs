@@ -5,7 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<RolePermissionAuthorizationFilter>());
+builder.Services.AddSingleton<ControllerActionCatalog>();
+builder.Services.AddScoped<RolePermissionService>();
+builder.Services.AddScoped<RolePermissionAuthorizationFilter>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
@@ -54,6 +58,10 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await dbContext.Database.MigrateAsync();
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    await scope.ServiceProvider
+        .GetRequiredService<RolePermissionService>()
+        .InitializeAsync();
 }
 
 app.MapStaticAssets();
