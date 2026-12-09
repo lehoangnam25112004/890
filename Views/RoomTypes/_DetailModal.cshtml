@@ -1,0 +1,29 @@
+@model _890.ViewModels.RoomTypeDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="roomTypeDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="roomTypeDetailTitle">Chi tiết hạng phòng</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <dl class="modal-body row mb-0">
+                <dt class="col-sm-5">Mã hạng phòng</dt>
+                <dd class="col-sm-7">@Model.Code</dd>
+                <dt class="col-sm-5">Tên hạng phòng</dt>
+                <dd class="col-sm-7">@Model.Name</dd>
+                <dt class="col-sm-5">Sức chứa</dt>
+                <dd class="col-sm-7">@Model.Capacity người</dd>
+                <dt class="col-sm-5">Giá theo đêm</dt>
+                <dd class="col-sm-7">@Model.PricePerNight.ToString("N0") ₫</dd>
+                <dt class="col-sm-5">Trạng thái</dt>
+                <dd class="col-sm-7">@(Model.IsActive ? "Đang kinh doanh" : "Ngừng kinh doanh")</dd>
+                <dt class="col-sm-5">Đặt phòng liên quan</dt>
+                <dd class="col-sm-7">@Model.BookingCount</dd>
+            </dl>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

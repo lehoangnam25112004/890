@@ -1,0 +1,49 @@
+@model _890.ViewModels.RoomTypeManagementListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý hạng phòng";
+}
+
+<section id="room-type-management"
+         data-table-url="@Url.Action("Table", "RoomTypes")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý hạng phòng</h1>
+            <p class="text-muted mb-0">Tra cứu và quản lý các hạng phòng kinh doanh.</p>
+        </div>
+        <button type="button" class="btn btn-primary"
+                data-modal-url="@Url.Action("Create", "RoomTypes")">
+            Thêm hạng phòng
+        </button>
+    </div>
+
+    <form id="room-type-search-form" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-8 col-md-5">
+            <label for="room-type-search" class="form-label">Tìm hạng phòng</label>
+            <input id="room-type-search" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control" type="search" placeholder="Mã hoặc tên hạng phòng..." />
+        </div>
+        <div class="col-sm-8 col-md-4">
+            <label for="room-type-status-filter" class="form-label">Trạng thái kinh doanh</label>
+            <select id="room-type-status-filter" name="isActive" class="form-select">
+                <option value="" selected="@(Model.IsActive is null ? "selected" : null)">Tất cả trạng thái</option>
+                <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Đang kinh doanh</option>
+                <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Ngừng kinh doanh</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="room-type-operation-message" class="alert d-none" role="alert"></div>
+    <div id="room-type-table-container">
+        <partial name="_RoomTypeTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/room-types.js" asp-append-version="true"></script>
+}
