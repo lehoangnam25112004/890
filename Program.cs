@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<RolePermissionAuthorizationFilter>());
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ControllerActionCatalog>();
 builder.Services.AddScoped<RolePermissionService>();
 builder.Services.AddScoped<RolePermissionAuthorizationFilter>();

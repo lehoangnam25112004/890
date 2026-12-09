@@ -1,0 +1,135 @@
+@model _890.ViewModels.BookingImportViewModel
+
+@{
+    ViewData["Title"] = "Nhập đặt phòng từ Excel";
+}
+
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Nhập đặt phòng từ Excel</h1>
+            <p class="text-muted mb-0">Tải file .xlsx lên để kiểm tra dữ liệu trước khi ghi vào hệ thống.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Template">Tải file mẫu</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label for="booking-import-file" class="form-label">File Excel (.xlsx)</label>
+                        <input id="booking-import-file" name="file" type="file" class="form-control"
+                               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                               required />
+                        <div class="form-text">Tối đa 5 MB và 1.000 dòng dữ liệu.</div>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary">Kiểm tra và xem trước</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge text-bg-success">Hợp lệ: @Model.ValidRowCount</span>
+            <span class="badge text-bg-danger">Có lỗi: @Model.InvalidRowCount</span>
+            <span class="badge text-bg-warning">Mã đã tồn tại: @Model.ExistingRowCount</span>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Dòng</th>
+                        <th>Mã đặt phòng</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày nhận</th>
+                        <th>Ngày trả</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th>Mã hạng phòng</th>
+                        <th>Kiểm tra</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr class="@(row.IsValid ? string.Empty : "table-danger")">
+                            <td>@row.RowNumber</td>
+                            <td>@row.Code</td>
+                            <td>@row.CustomerName</td>
+                            <td>@(row.CheckInDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                            <td>@(row.CheckOutDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                            <td class="text-end">@(row.TotalPrice?.ToString("N2") ?? "-")</td>
+                            <td>@row.RoomTypeCode</td>
+                            <td>
+                                @if (!row.IsValid)
+                                {
+                                    <ul class="mb-0 ps-3">
+                                        @foreach (var error in row.Errors)
+                                        {
+                                            <li>@error</li>
+                                        }
+                                    </ul>
+                                }
+                                else if (row.ExistsInDatabase)
+                                {
+                                    <span class="badge text-bg-warning">Mã đã tồn tại</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">Hợp lệ</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <form asp-action="Apply" method="post" class="card">
+            <div class="card-body">
+                <input type="hidden" name="previewToken" value="@Model.PreviewToken" />
+                <fieldset>
+                    <legend class="h5">Xử lý khi mã đặt phòng đã tồn tại</legend>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="duplicateBehavior"
+                               id="duplicate-overwrite" value="1"
+                               checked="@(Model.DuplicateBehavior == _890.ViewModels.DuplicateBookingBehavior.Overwrite)" />
+                        <label class="form-check-label" for="duplicate-overwrite">
+                            Ghi đè thông tin đặt phòng đã tồn tại
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="duplicateBehavior"
+                               id="duplicate-skip" value="2"
+                               checked="@(Model.DuplicateBehavior == _890.ViewModels.DuplicateBookingBehavior.Skip)" />
+                        <label class="form-check-label" for="duplicate-skip">
+                            Bỏ qua dòng có mã đã tồn tại
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="small text-muted">
+                    Chỉ các dòng hợp lệ được xử lý. Những dòng có lỗi sẽ không được ghi.
+                    Mã đặt phòng được giữ nguyên khi ghi đè.
+                </p>
+                <button type="submit" class="btn btn-success" disabled="@(Model.ValidRowCount == 0)">
+                    Xác nhận nhập @Model.ValidRowCount dòng hợp lệ
+                </button>
+            </div>
+        </form>
+    }
+</section>
