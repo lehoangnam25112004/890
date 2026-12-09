@@ -43,6 +43,20 @@ public class Booking : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (CheckInDate == default)
+        {
+            yield return new ValidationResult(
+                "Vui lòng nhập ngày nhận phòng.",
+                [nameof(CheckInDate)]);
+        }
+
+        if (CheckOutDate == default)
+        {
+            yield return new ValidationResult(
+                "Vui lòng nhập ngày trả phòng.",
+                [nameof(CheckOutDate)]);
+        }
+
         if (CheckOutDate <= CheckInDate)
         {
             yield return new ValidationResult(

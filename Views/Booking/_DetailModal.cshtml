@@ -1,0 +1,31 @@
+@model _890.ViewModels.BookingDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="bookingDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="bookingDetailTitle">Chi tiết đặt phòng</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã đặt phòng</dt>
+                    <dd class="col-sm-7">@Model.Code</dd>
+                    <dt class="col-sm-5">Tên khách hàng</dt>
+                    <dd class="col-sm-7">@Model.CustomerName</dd>
+                    <dt class="col-sm-5">Hạng phòng</dt>
+                    <dd class="col-sm-7">@Model.RoomTypeName</dd>
+                    <dt class="col-sm-5">Ngày nhận phòng</dt>
+                    <dd class="col-sm-7">@Model.CheckInDate.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-5">Ngày trả phòng</dt>
+                    <dd class="col-sm-7">@Model.CheckOutDate.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-5">Tổng tiền</dt>
+                    <dd class="col-sm-7">@Model.TotalPrice.ToString("N0") ₫</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

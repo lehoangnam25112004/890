@@ -1,0 +1,55 @@
+@model _890.ViewModels.BookingListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý đặt phòng";
+}
+
+<section id="booking-management"
+         data-table-url="@Url.Action("Table", "Booking")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý đặt phòng</h1>
+            <p class="text-muted mb-0">Tra cứu và quản lý thông tin đặt phòng.</p>
+        </div>
+        <button type="button" class="btn btn-primary"
+                data-modal-url="@Url.Action("Create", "Booking")">
+            Thêm đặt phòng
+        </button>
+    </div>
+
+    <form id="booking-search-form" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-8 col-md-5">
+            <label for="booking-search" class="form-label">Tìm đặt phòng</label>
+            <input id="booking-search" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control" type="search"
+                   placeholder="Mã đặt phòng, tên khách hoặc hạng phòng..." />
+        </div>
+        <div class="col-sm-8 col-md-4">
+            <label for="booking-room-type-filter" class="form-label">Hạng phòng</label>
+            <select id="booking-room-type-filter" name="roomTypeId" class="form-select">
+                <option value="">Tất cả hạng phòng</option>
+                @foreach (var roomType in Model.RoomTypes)
+                {
+                    <option value="@roomType.Id"
+                            selected="@(roomType.Id == Model.RoomTypeId ? "selected" : null)">
+                        @roomType.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="booking-operation-message" class="alert d-none" role="alert"></div>
+    <div id="booking-table-container">
+        <partial name="_BookingTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/bookings.js" asp-append-version="true"></script>
+}
