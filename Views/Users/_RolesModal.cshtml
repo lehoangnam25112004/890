@@ -1,0 +1,49 @@
+@model _890.ViewModels.UserRoleAssignmentViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="userRolesTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-action="EditRoles" asp-route-id="@Model.UserId" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input asp-for="UserId" type="hidden" />
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="userRolesTitle">Gán vai trò cho người dùng</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Tài khoản: <strong>@Model.Email</strong></p>
+                <div data-modal-message class="alert alert-danger d-none" role="alert"></div>
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                @if (Model.Roles.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có vai trò nào trong hệ thống.</p>
+                }
+                else
+                {
+                    <fieldset>
+                        <legend class="fs-6">Các vai trò</legend>
+                        @foreach (var role in Model.Roles)
+                        {
+                            var checkboxId = $"user-role-{Model.UserId}-{role.Name}";
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="SelectedRoles"
+                                       id="@checkboxId"
+                                       value="@role.Name"
+                                       checked="@(role.IsSelected ? "checked" : null)" />
+                                <label class="form-check-label" for="@checkboxId">@role.Name</label>
+                            </div>
+                        }
+                    </fieldset>
+                    <p class="form-text mb-0 mt-2">Thay đổi vai trò sẽ yêu cầu người dùng đăng nhập lại.</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary" disabled="@(Model.Roles.Count == 0 ? "disabled" : null)">
+                    Lưu vai trò
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

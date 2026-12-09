@@ -1,0 +1,38 @@
+@model _890.ViewModels.RoleDeleteViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="deleteRoleTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteRoleTitle">Xóa vai trò</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div data-modal-message class="alert alert-danger d-none" role="alert"></div>
+                <p>Bạn có chắc muốn xóa vai trò <strong>@Model.Name</strong> không?</p>
+                @if (Model.IsSystemRole)
+                {
+                    <div class="alert alert-warning mb-0">Không thể xóa vai trò hệ thống.</div>
+                }
+                else if (Model.UserCount > 0)
+                {
+                    <div class="alert alert-warning mb-0">
+                        Vai trò đang được gán cho @Model.UserCount người dùng. Hãy gỡ vai trò trước khi xóa.
+                    </div>
+                }
+                else
+                {
+                    <p class="text-danger mb-0">Quyền truy cập thuộc vai trò này cũng sẽ bị xóa.</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-danger"
+                        disabled="@(Model.IsSystemRole || Model.UserCount > 0 ? "disabled" : null)">
+                    Xóa vai trò
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

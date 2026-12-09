@@ -1,0 +1,25 @@
+@model _890.ViewModels.RoleFormViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="createRoleTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-action="Create" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="createRoleTitle">Tạo vai trò</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div data-modal-message class="alert alert-danger d-none" role="alert"></div>
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+                <div class="form-text">Vai trò mới được tạo ban đầu không có quyền truy cập.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Tạo vai trò</button>
+            </div>
+        </form>
+    </div>
+</div>

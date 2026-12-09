@@ -1,0 +1,22 @@
+@model _890.ViewModels.UserLockoutViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="unlockUserTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-action="Unlock" asp-route-id="@Model.UserId" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input asp-for="UserId" type="hidden" />
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="unlockUserTitle">Mở khóa tài khoản</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div data-modal-message class="alert alert-danger d-none" role="alert"></div>
+                <p>Bạn có chắc muốn mở khóa tài khoản <strong>@Model.Email</strong> không?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-success">Mở khóa tài khoản</button>
+            </div>
+        </form>
+    </div>
+</div>

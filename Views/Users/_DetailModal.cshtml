@@ -1,0 +1,27 @@
+@model _890.ViewModels.UserDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="userDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="userDetailTitle">Chi tiết người dùng</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <dl class="modal-body row mb-0">
+                <dt class="col-sm-5">Email</dt>
+                <dd class="col-sm-7">@Model.Email</dd>
+                <dt class="col-sm-5">Xác nhận email</dt>
+                <dd class="col-sm-7">@(Model.EmailConfirmed ? "Đã xác nhận" : "Chưa xác nhận")</dd>
+                <dt class="col-sm-5">Trạng thái</dt>
+                <dd class="col-sm-7">@(Model.IsLocked ? "Đã khóa" : "Đang hoạt động")</dd>
+                <dt class="col-sm-5">Vai trò</dt>
+                <dd class="col-sm-7">
+                    @(Model.RoleNames.Count > 0 ? string.Join(", ", Model.RoleNames) : "Chưa gán vai trò")
+                </dd>
+            </dl>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
