@@ -1,8 +1,25 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Trang chủ";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="rounded-4 bg-light px-4 py-5 text-center">
+    <div class="col-lg-8 mx-auto">
+        <p class="text-primary fw-semibold text-uppercase mb-2">Hotel 890</p>
+        <h1 class="display-5 fw-bold">Chào mừng đến với khách sạn của chúng tôi</h1>
+        <p class="lead text-muted mb-4">
+            Nền tảng quản lý khách sạn và đặt phòng của bạn đang được khởi tạo.
+            Đăng nhập hoặc tạo tài khoản để tiếp tục.
+        </p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="mb-0">Bạn đang đăng nhập với tài khoản <strong>@User.Identity.Name</strong>.</p>
+        }
+        else
+        {
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Tạo tài khoản</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+            </div>
+        }
+    </div>
 </div>
