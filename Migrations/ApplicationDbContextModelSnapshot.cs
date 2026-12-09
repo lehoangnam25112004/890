@@ -209,6 +209,150 @@ namespace _890.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("_890.Models.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("CheckInDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("CheckOutDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("RoomTypeId");
+
+                    b.ToTable("Bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Bookings_DateRange", "CheckOutDate > CheckInDate");
+
+                            t.HasCheckConstraint("CK_Bookings_TotalPrice", "TotalPrice > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckInDate = new DateOnly(2026, 12, 15),
+                            CheckOutDate = new DateOnly(2026, 12, 17),
+                            Code = "BK-0001",
+                            CustomerName = "Nguyễn Minh Anh",
+                            RoomTypeId = 1,
+                            TotalPrice = 1700000m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckInDate = new DateOnly(2026, 12, 20),
+                            CheckOutDate = new DateOnly(2026, 12, 23),
+                            Code = "BK-0002",
+                            CustomerName = "Trần Hoàng Nam",
+                            RoomTypeId = 2,
+                            TotalPrice = 3750000m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CheckInDate = new DateOnly(2026, 12, 28),
+                            CheckOutDate = new DateOnly(2026, 12, 29),
+                            Code = "BK-0003",
+                            CustomerName = "Lê Thu Hà",
+                            RoomTypeId = 3,
+                            TotalPrice = 1800000m
+                        });
+                });
+
+            modelBuilder.Entity("_890.Models.RoomType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PricePerNight")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RoomTypes_Capacity", "Capacity > 0");
+
+                            t.HasCheckConstraint("CK_RoomTypes_PricePerNight", "PricePerNight > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 2,
+                            Code = "STD",
+                            IsActive = true,
+                            Name = "Tiêu chuẩn",
+                            PricePerNight = 850000m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 3,
+                            Code = "DLX",
+                            IsActive = true,
+                            Name = "Cao cấp",
+                            PricePerNight = 1250000m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 4,
+                            Code = "FAM",
+                            IsActive = true,
+                            Name = "Gia đình",
+                            PricePerNight = 1800000m
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -258,6 +402,22 @@ namespace _890.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("_890.Models.Booking", b =>
+                {
+                    b.HasOne("_890.Models.RoomType", "RoomType")
+                        .WithMany("Bookings")
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RoomType");
+                });
+
+            modelBuilder.Entity("_890.Models.RoomType", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
         }
